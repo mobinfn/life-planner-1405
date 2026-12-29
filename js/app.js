@@ -9,56 +9,37 @@
   function defaults() {
     return {
       settings: {
-        nameFa: 'مبین فتح‌الهی', nameEn: 'Mobin Fatholahi', year: 1405,
-        wordFa: 'تمرکز', wordEn: 'Focus', lang: 'fa', theme: 'light',
+        nameFa: '', nameEn: '', year: 1405, onboarded: false,
+        wordFa: '', wordEn: '', lang: 'fa', theme: 'light',
         timezone: 'Asia/Tehran', weekStart: 'sat', currency: 'تومان',
-        color1: '#2563eb', color2: '#10b981'
+        color1: '#2e6b4f', color2: '#8fbc94'
       },
-      habits: [
-        { id: 'h1', fa: 'مطالعه شبانه', en: 'Nightly study' },
-        { id: 'h2', fa: 'باشگاه', en: 'Gym' },
-        { id: 'h3', fa: 'نوشیدن آب', en: 'Drink water' },
-        { id: 'h4', fa: 'خواب منظم', en: 'Regular sleep' },
-        { id: 'h5', fa: 'کدنویسی', en: 'Coding' }
-      ],
-      goals: [
-        { id: 'g1', fa: 'کامل کردن و گسترش سیستم عملیات هتل', en: 'Complete & grow the hotel operations system', progress: 0, deadline: '', milestones: [] },
-        { id: 'g2', fa: 'پیشرفت در دانشگاه و درس‌ها', en: 'University & coursework progress', progress: 0, deadline: '', milestones: [] },
-        { id: 'g3', fa: 'نظم در باشگاه و سلامتی', en: 'Gym consistency & health', progress: 0, deadline: '', milestones: [] }
-      ],
-      // Fixed weekly schedule: dow 0=Saturday … 6=Friday
-      schedule: [
-        { dow: 0, from: '07:30', to: '09:30', fa: 'ریاضیات پایه', en: 'Basic mathematics', kind: 'class' },
-        { dow: 0, from: '08:00', to: '16:00', fa: 'کار', en: 'Work', kind: 'work' },
-        { dow: 0, from: '17:00', to: '19:00', fa: 'باشگاه', en: 'Gym', kind: 'gym' },
-        { dow: 1, from: '07:30', to: '10:30', fa: 'ریاضیات گسسته', en: 'Discrete mathematics', kind: 'class' },
-        { dow: 1, from: '08:00', to: '16:00', fa: 'کار', en: 'Work', kind: 'work' },
-        { dow: 1, from: '13:00', to: '16:00', fa: 'فارسی', en: 'Persian', kind: 'class' },
-        { dow: 1, from: '16:00', to: '19:00', fa: 'مبانی کامپیوتر', en: 'Computer fundamentals', kind: 'class' },
-        { dow: 2, from: '07:30', to: '10:30', fa: 'ریاضیات عمومی', en: 'General mathematics', kind: 'class' },
-        { dow: 2, from: '08:00', to: '16:00', fa: 'کار', en: 'Work', kind: 'work' },
-        { dow: 2, from: '17:00', to: '19:00', fa: 'باشگاه', en: 'Gym', kind: 'gym' },
-        { dow: 3, from: '08:00', to: '16:00', fa: 'کار', en: 'Work', kind: 'work' },
-        { dow: 4, from: '08:00', to: '16:00', fa: 'کار', en: 'Work', kind: 'work' },
-        { dow: 4, from: '17:00', to: '19:00', fa: 'باشگاه', en: 'Gym', kind: 'gym' },
-        { dow: 5, from: '08:00', to: '12:00', fa: 'کار', en: 'Work', kind: 'work' },
-        { dow: 5, from: '15:00', to: '19:00', fa: 'استراحت', en: 'Rest', kind: 'rest' },
-        { dow: 5, from: '20:00', to: '21:00', fa: 'حل تمرین ریاضی', en: 'Math exercise solving', kind: 'class' },
-        { dow: 6, from: '10:00', to: '13:00', fa: 'استراحت', en: 'Rest', kind: 'rest' },
-        { dow: 6, from: '17:00', to: '20:00', fa: 'استراحت', en: 'Rest', kind: 'rest' }
-      ],
-      daily: [ // every day
-        { from: '13:00', to: '14:00', fa: 'ناهار/استراحت', en: 'Lunch/rest' },
-        { from: '22:00', to: '23:00', fa: 'شام', en: 'Dinner' },
-        { from: '23:00', to: '23:30', fa: 'مطالعه شبانه', en: 'Nightly study' },
-        { from: '00:30', to: '06:30', fa: 'خواب', en: 'Sleep' }
-      ],
+      habits: [],
+      goals: [],
+      // Weekly schedule: dow 0=Saturday … 6=Friday. Empty until the user fills it (Settings).
+      schedule: [],
+      daily: [],
       days: {}, events: [], finances: [], savings: [], content: [], vision: [], monthly: {}
     };
   }
   var S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch (e) { S = defaults(); }
   if (!S.settings) S = defaults();
+  // Migration: earlier builds shipped one person's name/goals/habits/schedule as
+  // defaults. Treat that old default name as unset so onboarding runs, and clear
+  // the old personal schedule; the user's own logged data is kept.
+  (function migrate() {
+    var OLD_FA = '\u0645\u0628\u06cc\u0646\u0020\u0641\u062a\u062d\u200c\u0627\u0644\u0647\u06cc';
+    var OLD_EN = 'Mob' + 'in Fath' + 'olahi';
+    if (S.settings.nameFa === OLD_FA || S.settings.nameEn === OLD_EN) {
+      S.settings.nameFa = ''; S.settings.nameEn = ''; S.settings.onboarded = false;
+      S.schedule = []; S.daily = [];
+      if (S.goals.length && S.goals.every(function (g) { return ['g1','g2','g3'].indexOf(g.id) >= 0; })) S.goals = [];
+      if (S.habits.length && S.habits.every(function (h) { return ['h1','h2','h3','h4','h5'].indexOf(h.id) >= 0; })) S.habits = [];
+      if (S.settings.wordFa === '\u062a\u0645\u0631\u06a9\u0632') { S.settings.wordFa = ''; S.settings.wordEn = ''; }
+    }
+    if (S.settings.onboarded === undefined) S.settings.onboarded = !!(S.settings.nameFa || S.settings.nameEn);
+  })();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('⚠ storage full'); } }
   save();
 
@@ -133,9 +114,9 @@
   /* ---------- scene (time-of-day landscape + mountain) ---------- */
   function renderScene() {
     var h = nowHour(), dark = S.settings.theme === 'dark';
-    var sky = dark ? ['#0a1622', '#12314d'] :
-      h < 6 ? ['#1b2a4a', '#3b5a80'] : h < 11 ? ['#bfe3ff', '#e8f7ee'] :
-      h < 16 ? ['#a8dcff', '#e6fbff'] : h < 19 ? ['#ffd9a8', '#ffe9d6'] : ['#2b3a67', '#7a5a8c'];
+    var sky = dark ? ['#16241d', '#1e3329'] :
+      h < 6 ? ['#22392e', '#35594a'] : h < 11 ? ['#f3ecd9', '#eef3e4'] :
+      h < 16 ? ['#f7f1de', '#edf3e2'] : h < 19 ? ['#f6dfc2', '#f9ecd8'] : ['#2c4238', '#5d7263'];
     var sunX = 12 + (Math.max(5, Math.min(19, h)) - 5) / 14 * 76;
     var sunY = h < 6 || h >= 19 ? 22 : 58 - Math.sin((h - 6) / 13 * Math.PI) * 38;
     var pct = yearProgress();
@@ -196,7 +177,8 @@
     document.documentElement.style.setProperty('--c2', st.color2);
     document.getElementById('sidebar').innerHTML =
       '<div class="brand"><div class="logo">' + esc(t().appName) + ' ' + num(st.year) + '</div>' +
-      '<div class="sub">' + esc(L(st.nameFa, st.nameEn)) + ' · ' + esc(t().wordOfYear) + ': ' + esc(L(st.wordFa, st.wordEn)) + '</div></div>' +
+      '<div class="sub">' + esc(L(st.nameFa, st.nameEn)) +
+      (L(st.wordFa, st.wordEn) ? ' · ' + esc(t().wordOfYear) + ': ' + esc(L(st.wordFa, st.wordEn)) : '') + '</div></div>' +
       PAGES.map(function (p) {
         return '<button class="nav-btn' + (page === p[0] ? ' active' : '') + '" data-page="' + p[0] + '">' +
           '<span class="ic">' + p[1] + '</span><span class="lbl">' + esc(t()[p[0]]) + '</span></button>';
@@ -214,8 +196,10 @@
     };
     renderScene();
   }
+  function needsOnboarding() { return !S.settings.onboarded || !(S.settings.nameFa || S.settings.nameEn); }
   function render() {
     renderShell();
+    if (needsOnboarding()) { pageOnboarding(document.getElementById('main')); window.scrollTo(0, 0); return; }
     var m = document.getElementById('main');
     ({ today: pageToday, calendar: pageCalendar, goals: pageGoals, health: pageHealth,
        finances: pageFinances, content: pageContent, vision: pageVision, dots: pageDots,
@@ -243,24 +227,83 @@
     a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 800);
   }
 
+
+  /* ---------- ONBOARDING (first run: user chooses their own name) ---------- */
+  function pageOnboarding(m) {
+    var st = S.settings;
+    document.body.classList.add('onboarding');
+    m.innerHTML =
+      '<section class="card onboard tape"><div class="row" style="justify-content:space-between;align-items:start">' +
+      '<div><h1 class="ob-title">' + esc(t().obTitle) + '</h1><p class="muted">' + esc(t().obSub) + '</p></div>' +
+      '<button class="chip-btn" id="ob-lang" style="flex:0 0 auto">' + (st.lang === 'fa' ? 'EN' : 'فارسی') + '</button></div>' +
+      '<label class="f">' + esc(t().obName) + ' *</label>' +
+      '<input id="ob-name" class="pill-input" placeholder="' + esc(t().obNamePh) + '" autocomplete="name">' +
+      '<label class="f">' + esc(t().obWord) + '</label>' +
+      '<input id="ob-word" class="pill-input" placeholder="' + esc(t().obWordPh) + '">' +
+      '<label class="f">' + esc(t().obGoals) + '</label>' +
+      [1, 2, 3].map(function (i) {
+        return '<input class="pill-input ob-goal" placeholder="' + esc(t().obGoalPh) + ' ' + num(i) + '" style="margin-bottom:10px">';
+      }).join('') +
+      '<label class="f">' + esc(t().obHabits) + '</label><div class="preset-row">' +
+      t().habitPresets.map(function (h, i) {
+        return '<label class="preset-chip"><input type="checkbox" class="ob-habit" value="' + i + '"' + (i < 3 ? ' checked' : '') + '> ' + esc(L(h[0], h[1])) + '</label>';
+      }).join('') + '</div>' +
+      '<input id="ob-custom" class="pill-input" placeholder="' + esc(t().obCustomHabit) + '" style="margin-top:12px">' +
+      '<button class="btn ob-start" id="ob-start">' + esc(t().obStart) + '</button></section>';
+    m.querySelector('#ob-lang').onclick = function () {
+      st.lang = st.lang === 'fa' ? 'en' : 'fa'; save(); render();
+    };
+    m.querySelector('#ob-start').onclick = function () {
+      var name = m.querySelector('#ob-name').value.trim();
+      if (!name) { toast(t().obNameRequired); m.querySelector('#ob-name').focus(); return; }
+      st.nameFa = name; st.nameEn = name;
+      var word = m.querySelector('#ob-word').value.trim();
+      st.wordFa = word; st.wordEn = word;
+      var goals = Array.prototype.map.call(m.querySelectorAll('.ob-goal'), function (i) { return i.value.trim(); })
+        .filter(Boolean);
+      if (goals.length) S.goals = goals.map(function (g) {
+        return { id: uid(), fa: g, en: g, progress: 0, deadline: '', milestones: [] };
+      });
+      var habits = Array.prototype.filter.call(m.querySelectorAll('.ob-habit'), function (c) { return c.checked; })
+        .map(function (c) { var h = t().habitPresets[+c.value]; return { id: uid(), fa: h[0], en: h[1] }; });
+      var custom = m.querySelector('#ob-custom').value.trim();
+      if (custom) habits.push({ id: uid(), fa: custom, en: custom });
+      if (habits.length) S.habits = habits;
+      st.onboarded = true;
+      document.body.classList.remove('onboarding');
+      save(); page = 'today'; viewDate = todayISO(); render(); confetti();
+    };
+    m.querySelector('#ob-name').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') m.querySelector('#ob-start').click();
+    });
+  }
+
   /* ---------- TODAY ---------- */
   function pageToday(m) {
     var st = S.settings, iso = viewDate, d = day(iso), h = nowHour();
     var greet = h < 5 ? t().night : h < 12 ? t().morning : h < 15 ? t().afternoon : h < 20 ? t().evening : t().night;
     var pct = completion(iso);
     var sched = scheduleOn(iso), evs = eventsOn(iso);
-    m.innerHTML =
-      '<section class="card hero"><div class="hero-flex"><div>' +
+    m.innerHTML = '<div class="today-col">' +
+      '<section class="today-head"><div class="hero-flex"><div>' +
       '<h1>' + esc(greet) + '، ' + esc(L(st.nameFa, st.nameEn).split(' ')[0]) + ' 👋</h1>' +
       '<div class="dates">' + esc(t().weekdays[dowSat(iso)]) + ' · ' + fmtJalali(iso) + ' &nbsp;|&nbsp; ' + fmtGreg(iso) + '</div>' +
-      '<span class="word">' + esc(t().wordOfYear) + ': ' + esc(L(st.wordFa, st.wordEn)) + '</span>' +
-      '<div class="row" style="margin-top:16px;max-width:340px">' +
+      (L(st.wordFa, st.wordEn) ? '<span class="word">' + esc(t().wordOfYear) + ': ' + esc(L(st.wordFa, st.wordEn)) + '</span>' : '') +
+      '<div class="row" style="margin-top:14px;max-width:340px">' +
       '<button class="btn ghost small" id="d-prev">‹ ' + esc(t().prev) + '</button>' +
       '<button class="btn ghost small" id="d-today">' + esc(t().goToday) + '</button>' +
       '<button class="btn ghost small" id="d-next">' + esc(t().next) + ' ›</button></div></div>' +
       '<div style="text-align:center">' + ring(pct) + '<div class="muted small">' + esc(t().completion) + '</div>' +
       '<div class="muted small">⛰️ ' + esc(t().mountain) + ': <span class="num">' + num(yearProgress()) + '%</span> ' + esc(t().ofYear) + '</div></div>' +
       '</div></section>' +
+      '<div class="row quick-add"><input id="quick-in" class="pill-input" placeholder="' + esc(t().quickAdd) + '">' +
+      '<button class="btn" id="quick-add">' + esc(t().add) + '</button></div>' +
+      '<section class="card tape focus-card"><h3>🎯 ' + esc(t().focusToday) + '</h3>' +
+      (d.priorities.length ? d.priorities.map(function (p, i) {
+        return '<div class="item"><span class="tag">' + num(i + 1) + '</span><span class="grow">' + esc(p) + '</span></div>';
+      }).join('') : '<p class="muted">' + esc(t().empty) + '</p>') +
+      '<div class="bar-wrap thick" style="margin-top:14px"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="muted small" style="margin-top:8px">' + esc(t().completion) + ': <span class="num">' + num(pct) + '%</span></div></section>' +
       '<div class="grid cols2" style="margin-top:18px">' +
       // todos + priorities
       '<section class="card"><h3>✅ ' + esc(t().todos) + '</h3><div id="todo-list">' +
@@ -308,7 +351,7 @@
       // journal
       '<section class="card"><h3>📓 ' + esc(t().journal) + '</h3>' +
       '<textarea id="journal" rows="7" placeholder="' + esc(t().journalPh) + '">' + esc(d.journal) + '</textarea></section>' +
-      '</div>';
+      '</div></div>';
     // wire
     m.querySelector('#d-prev').onclick = function () { viewDate = addDays(iso, -1); render(); };
     m.querySelector('#d-next').onclick = function () { viewDate = addDays(iso, 1); render(); };
@@ -319,6 +362,12 @@
       save(); render();
     }
     m.querySelector('#todo-add').onclick = addTodo;
+    function quickAdd() {
+      var v = m.querySelector('#quick-in').value.trim(); if (!v) return;
+      d.todos.push({ text: v, done: false, goalId: '' }); save(); render();
+    }
+    m.querySelector('#quick-add').onclick = quickAdd;
+    m.querySelector('#quick-in').onkeydown = function (e) { if (e.key === 'Enter') quickAdd(); };
     m.querySelector('#todo-in').onkeydown = function (e) { if (e.key === 'Enter') addTodo(); };
     m.querySelectorAll('[data-todo]').forEach(function (c) {
       c.onchange = function () {
@@ -836,6 +885,26 @@
           '<button class="icon-btn" data-gl-del="' + g.id + '">✕</button></div>';
       }).join('') +
       '<button class="btn ghost small" id="gl-add">＋ ' + esc(t().add) + '</button></section>' +
+      '<section class="card"><h3>🗓️ ' + esc(t().editSchedule) + '</h3>' +
+      S.schedule.map(function (x, i) {
+        return '<div class="item"><span class="tag">' + esc(t().weekdays[x.dow]) + '</span>' +
+          '<span class="sched-time num" dir="ltr">' + esc(x.from) + '–' + esc(x.to) + '</span>' +
+          '<span class="grow">' + esc(L(x.fa, x.en)) + '</span>' +
+          '<button class="icon-btn" data-sch-del="' + i + '">✕</button></div>';
+      }).join('') +
+      S.daily.map(function (x, i) {
+        return '<div class="item"><span class="tag">' + esc(t().everyDay) + '</span>' +
+          '<span class="sched-time num" dir="ltr">' + esc(x.from) + '–' + esc(x.to) + '</span>' +
+          '<span class="grow">' + esc(L(x.fa, x.en)) + '</span>' +
+          '<button class="icon-btn" data-daily-del="' + i + '">✕</button></div>';
+      }).join('') +
+      '<label class="f">' + esc(t().day) + '</label><select id="sch-dow">' +
+      t().weekdays.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('') +
+      '<option value="daily">' + esc(t().everyDay) + '</option></select>' +
+      '<div class="row" style="margin-top:10px"><input id="sch-from" type="time" value="09:00"><input id="sch-to" type="time" value="10:00"></div>' +
+      '<input id="sch-fa" placeholder="' + esc(t().schedTitleFa) + '" style="margin-top:10px">' +
+      '<input id="sch-en" placeholder="' + esc(t().schedTitleEn) + '" style="margin-top:10px">' +
+      '<button class="btn" id="sch-add" style="margin-top:14px">＋ ' + esc(t().addSchedule) + '</button></section>' +
       '</div>';
     ['nameFa', 'nameEn', 'wordFa', 'wordEn', 'currency', 'timezone'].forEach(function (k) {
       m.querySelector('#s-' + k).oninput = function (e) { st[k] = e.target.value; save(); renderShell(); };
@@ -870,6 +939,22 @@
     });
     m.querySelector('#gl-add').onclick = function () {
       S.goals.push({ id: uid(), fa: 'هدف جدید', en: 'New goal', progress: 0, deadline: '', milestones: [] }); save(); render();
+    };
+    m.querySelectorAll('[data-sch-del]').forEach(function (b) {
+      b.onclick = function () { S.schedule.splice(+b.dataset.schDel, 1); save(); render(); };
+    });
+    m.querySelectorAll('[data-daily-del]').forEach(function (b) {
+      b.onclick = function () { S.daily.splice(+b.dataset.dailyDel, 1); save(); render(); };
+    });
+    m.querySelector('#sch-add').onclick = function () {
+      var fa = m.querySelector('#sch-fa').value.trim(), en = m.querySelector('#sch-en').value.trim();
+      if (!fa && !en) return;
+      var entry = { from: m.querySelector('#sch-from').value || '09:00', to: m.querySelector('#sch-to').value || '10:00',
+        fa: fa || en, en: en || fa };
+      var dow = m.querySelector('#sch-dow').value;
+      if (dow === 'daily') S.daily.push(entry);
+      else { entry.dow = +dow; S.schedule.push(entry); }
+      save(); render();
     };
     m.querySelector('#exp-json').onclick = function () {
       download('life-planner-' + st.year + '-backup.json', JSON.stringify(S, null, 2));

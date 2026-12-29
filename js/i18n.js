@@ -46,7 +46,14 @@
     jMonths: ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'],
     gMonths: ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'],
     target: 'هدف', savedAmount: 'پس‌اندازشده', addMoney: 'افزودن مبلغ', goalName: 'نام هدف',
-    type: 'نوع', note: 'یادداشت', close: 'بستن', openDay: 'باز کردن روز'
+    type: 'نوع', note: 'یادداشت', close: 'بستن', openDay: 'باز کردن روز',
+    obTitle: 'به دفتر برنامه‌ریزی‌ات خوش آمدی 🌿', obSub: 'چند قدم کوتاه تا دفترت مال خودت شود.',
+    obName: 'اسمت چیست؟', obNamePh: 'مثلاً سارا', obWord: 'کلمه سالت (اختیاری)', obWordPh: 'مثلاً تمرکز، رشد، آرامش…',
+    obGoals: 'تا سه هدف بزرگ سالت', obGoalPh: 'هدف', obHabits: 'عادت‌هایی که می‌خواهی پیگیری کنی',
+    obCustomHabit: 'عادت دلخواه…', obStart: 'شروع کنیم ✨', obNameRequired: 'اول اسمت را بنویس 🙂',
+    habitPresets: [['مطالعه','Reading'],['ورزش','Exercise'],['نوشیدن آب','Drink water'],['خواب منظم','Regular sleep'],['مدیتیشن','Meditation'],['یادگیری زبان','Language learning'],['نوشتن روزانه','Daily writing'],['پیاده‌روی','Walking']],
+    focusToday: 'تمرکز امروز', quickAdd: 'یه کار به امروز اضافه کن…', addSchedule: 'افزودن به برنامه هفتگی',
+    everyDay: 'هر روز', day: 'روز', editSchedule: 'برنامه هفتگی', schedTitleFa: 'عنوان (فارسی)', schedTitleEn: 'عنوان (انگلیسی)',
   };
   var en = {
     appName: 'Life Planner', today: 'Today', calendar: 'Calendar', goals: 'Goals', health: 'Health',
@@ -93,7 +100,14 @@
     jMonths: ['Farvardin', 'Ordibehesht', 'Khordad', 'Tir', 'Mordad', 'Shahrivar', 'Mehr', 'Aban', 'Azar', 'Dey', 'Bahman', 'Esfand'],
     gMonths: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     target: 'Target', savedAmount: 'Saved', addMoney: 'Add amount', goalName: 'Goal name',
-    type: 'Type', note: 'Note', close: 'Close', openDay: 'Open day'
+    type: 'Type', note: 'Note', close: 'Close', openDay: 'Open day',
+    obTitle: 'Welcome to your planner notebook 🌿', obSub: 'A few short steps to make this notebook yours.',
+    obName: 'What is your name?', obNamePh: 'e.g. Sara', obWord: 'Your word of the year (optional)', obWordPh: 'e.g. Focus, Growth, Calm…',
+    obGoals: 'Up to three big goals for your year', obGoalPh: 'Goal', obHabits: 'Habits you want to track',
+    obCustomHabit: 'Custom habit…', obStart: "Let's start ✨", obNameRequired: 'Please enter your name first 🙂',
+    habitPresets: [['مطالعه','Reading'],['ورزش','Exercise'],['نوشیدن آب','Drink water'],['خواب منظم','Regular sleep'],['مدیتیشن','Meditation'],['یادگیری زبان','Language learning'],['نوشتن روزانه','Daily writing'],['پیاده‌روی','Walking']],
+    focusToday: "Today's focus", quickAdd: 'Add a task to today…', addSchedule: 'Add to weekly schedule',
+    everyDay: 'Every day', day: 'Day', editSchedule: 'Weekly schedule', schedTitleFa: 'Title (FA)', schedTitleEn: 'Title (EN)',
   };
   global.I18N = { fa: fa, en: en };
 })(window);
